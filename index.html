@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>بوابتي | تسجيل الدخول</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h2>منصة بلدي الذكية</h2>
+        <form id="auth-form">
+            <input type="text" id="name" placeholder="الاسم الكامل (للتسجيل فقط)" style="display:none;">
+            <input type="email" id="email" placeholder="البريد الإلكتروني" required>
+            <input type="password" id="password" placeholder="كلمة المرور" required>
+            <button type="submit" class="btn-primary" id="auth-btn">تسجيل الدخول</button>
+        </form>
+        <p style="text-align:center; margin-top:15px; cursor:pointer; color:var(--purple);" id="toggle-auth">ليس لديك حساب؟ إنشاء حساب جديد</p>
+    </div>
+
+    <script>
+        let isLogin = true;
+        document.getElementById('toggle-auth').onclick = (e) => {
+            isLogin = !isLogin;
+            document.getElementById('name').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('auth-btn').innerText = isLogin ? 'تسجيل الدخول' : 'إنشاء حساب';
+            e.target.innerText = isLogin ? 'ليس لديك حساب؟ إنشاء حساب جديد' : 'لدي حساب بالفعل، تسجيل الدخول';
+        };
+
+        document.getElementById('auth-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            
+            const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
+            const body = isLogin ? {email, password} : {name, email, password};
+
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            
+            if(res.ok) {
+                if(isLogin) {
+                    localStorage.setItem('token', data.token); // حفظ الـ Token
+                    localStorage.setItem('userName', data.name);
+                    window.location.href = '/dashboard'; // التوجيه للوحة التحكم
+                } else {
+                    alert("تم الحساب! يرجى تسجيل الدخول دابا.");
+                    window.location.reload();
+                }
+            } else {
+                alert(data.error);
+            }
+        };
+    </script>
+</body>
+</html>
